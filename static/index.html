@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulário IA</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #08050f;
+            color: #d8c8e8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(180deg, #130a28 0%, #08050f 100%);
+            border-bottom: 1px solid #1f0f35;
+            padding: 1.4rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: #a78bfa;
+        }
+
+        .header-badge {
+            background: #1a0d37;
+            border: 1px solid #3d1f76;
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 0.72rem;
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            height: calc(100vh - 65px);
+        }
+
+        .panel-left {
+            background: #0d0816;
+            border-right: 1px solid #1f0f35;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .section-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #7c3aed;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .camera-wrap {
+            background: #08050f;
+            border: 1.5px dashed #221236;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .camera-wrap:hover {
+            border-color: #a78bfa;
+        }
+
+        #video {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+            background: #000;
+        }
+
+        #preview {
+            width: 100%;
+            height: 240px;
+            object-fit: contain;
+            display: none;
+            background: #08050f;
+        }
+
+        .cam-controls {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            background: #08050f;
+            border-top: 1px solid #1f0f35;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-capture {
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            color: #fff;
+        }
+
+        .btn-capture:hover {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        }
+
+        .btn-retake {
+            background: #100820;
+            color: #8a7a9a;
+            border: 1px solid #221236;
+            display: none;
+        }
+
+        .btn-retake:hover {
+            border-color: #a78bfa;
+            color: #a78bfa;
+        }
+
+        .quick-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 0.7rem;
+        }
+
+        .quick-btn {
+            background: #08050f;
+            border: 1px solid #221236;
+            border-radius: 16px;
+            padding: 5px 12px;
+            color: #6a5a7a;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .quick-btn:hover,
+        .quick-btn.active {
+            background: #1a0d37;
+            border-color: #a78bfa;
+            color: #a78bfa;
+        }
+
+        textarea {
+            width: 100%;
+            background: #08050f;
+            border: 1.5px solid #221236;
+            border-radius: 10px;
+            padding: 0.8rem;
+            color: #d8c8e8;
+            font-size: 0.88rem;
+            font-family: inherit;
+            resize: none;
+            height: 75px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #7c3aed;
+        }
+
+        .btn-analisar {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            transition: all 0.2s;
+        }
+
+        .btn-analisar:hover {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        }
+
+        .btn-analisar:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .panel-right {
+            background: #08050f;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            opacity: 0.2;
+        }
+
+        .empty-state h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2e1a5a;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            color: #1f1035;
+            text-align: center;
+            max-width: 280px;
+        }
+
+        .loading {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+
+        .spinner-wrap {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #1f0f35;
+            border-top-color: #a78bfa;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        .spinner-inner {
+            position: absolute;
+            inset: 8px;
+            border: 2px solid #1f0f35;
+            border-bottom-color: #7c3aed;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-step {
+            color: #a78bfa;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .loading-sub {
+            color: #2e1a5a;
+            font-size: 0.82rem;
+        }
+
+        .result-wrap {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeUp 0.35s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-top {
+            background: linear-gradient(180deg, #0f081c 0%, #08050f 100%);
+            border-bottom: 1px solid #1f0f35;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .result-med-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #1a0d37, #130a28);
+            border: 1px solid #3d1f76;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .result-med-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+
+        .fonte-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .fonte-local {
+            background: #061a0e;
+            color: #4caf50;
+            border: 1px solid #1a4a26;
+        }
+
+        .fonte-anvisa {
+            background: #0d1a06;
+            color: #7cb342;
+            border: 1px solid #2d4a12;
+        }
+
+        .fonte-llm {
+            background: #1a0d37;
+            color: #a78bfa;
+            border: 1px solid #3d1f76;
+        }
+
+        .result-actions {
+            padding: 0.8rem 2rem;
+            border-bottom: 1px solid #1f0f35;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-voz {
+            background: #1a0d37;
+            border: 1px solid #3d1f76;
+            border-radius: 8px;
+            padding: 6px 16px;
+            color: #a78bfa;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .btn-voz:hover {
+            background: #2a1a4a;
+            border-color: #a78bfa;
+        }
+
+        .btn-parar {
+            background: #1a0808;
+            border: 1px solid #5c1a1a;
+            border-radius: 8px;
+            padding: 6px 16px;
+            color: #f87171;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+            display: none;
+        }
+
+        .btn-parar:hover {
+            background: #2a0a0a;
+        }
+
+        .result-body {
+            flex: 1;
+            padding: 1.8rem 2rem;
+            overflow-y: auto;
+            line-height: 1.8;
+            color: #9a88b8;
+            font-size: 0.92rem;
+        }
+
+        .result-body h2 {
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 1.2rem 0 0.5rem;
+        }
+
+        .result-body h3 {
+            color: #d8c8e8;
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin: 1rem 0 0.4rem;
+        }
+
+        .result-body ul {
+            padding-left: 1.2rem;
+        }
+
+        .result-body li {
+            margin-bottom: 0.4rem;
+            color: #8a78a8;
+        }
+
+        .result-body strong {
+            color: #d8c8e8;
+        }
+
+        .result-body p {
+            margin-bottom: 0.8rem;
+        }
+
+        .result-body hr {
+            border: none;
+            border-top: 1px solid #1f0f35;
+            margin: 1rem 0;
+        }
+
+        .result-body blockquote {
+            background: #0d0816;
+            border-left: 3px solid #6d28d9;
+            border-radius: 0 8px 8px 0;
+            padding: 0.8rem 1rem;
+            margin: 1rem 0;
+            color: #7a68a8;
+            font-size: 0.85rem;
+        }
+
+        .disclaimer-bar {
+            background: #0a0612;
+            border-top: 1px solid #1f0f35;
+            padding: 0.9rem 2rem;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            font-size: 0.78rem;
+            color: #4a3a6a;
+            line-height: 1.5;
+            flex-shrink: 0;
+        }
+
+        .disclaimer-bar strong {
+            color: #6a5a8a;
+        }
+
+        .error-state {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .error-state .error-icon {
+            font-size: 2.5rem;
+        }
+
+        .error-state p {
+            font-size: 0.88rem;
+            max-width: 320px;
+            color: #c05050;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">💊</div>
+            <div class="logo-text">Bulário <span>IA</span></div>
+        </div>
+        <div class="header-badge">🤖 Gemini + RAG + ANVISA</div>
+    </header>
+
+    <div class="main">
+
+        <div class="panel-left">
+            <div>
+                <div class="section-label">📸 Foto do medicamento</div>
+                <div class="camera-wrap">
+                    <video id="video" autoplay playsinline></video>
+                    <img id="preview" alt="Foto capturada">
+                    <div class="cam-controls">
+                        <button class="btn btn-capture" id="btnCapture" onclick="capturar()">📷 Tirar foto</button>
+                        <button class="btn btn-retake" id="btnRetake" onclick="refazer()">🔄 Refazer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-label">💬 O que você quer saber?</div>
+                <div class="quick-btns">
+                    <button class="quick-btn" onclick="selecionarPergunta(this, 'Pra que serve?')">Pra que
+                        serve?</button>
+                    <button class="quick-btn" onclick="selecionarPergunta(this, 'Qual a dose?')">Qual a dose?</button>
+                    <button class="quick-btn" onclick="selecionarPergunta(this, 'Tem contraindicação?')">Tem
+                        contraindicação?</button>
+                    <button class="quick-btn" onclick="selecionarPergunta(this, 'Pode tomar em jejum?')">Pode tomar em
+                        jejum?</button>
+                    <button class="quick-btn" onclick="selecionarPergunta(this, 'Pode tomar com álcool?')">Pode tomar
+                        com álcool?</button>
+                    <button class="quick-btn" onclick="selecionarPergunta(this, 'Pode dar pra criança?')">Pode dar pra
+                        criança?</button>
+                </div>
+                <textarea id="pergunta" placeholder="Ou digite sua pergunta aqui..."></textarea>
+            </div>
+
+            <button class="btn-analisar" onclick="analisar()">🔍 Analisar medicamento</button>
+        </div>
+
+        <div class="panel-right" id="panelRight">
+
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">💊</div>
+                <h3>Pronto para analisar</h3>
+                <p>Tire uma foto do medicamento, escolha sua dúvida e clique em analisar</p>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner-wrap">
+                    <div class="spinner"></div>
+                    <div class="spinner-inner"></div>
+                </div>
+                <p class="loading-step" id="loadingStep">Identificando o medicamento...</p>
+                <p class="loading-sub">Aguarde um momento</p>
+            </div>
+
+            <div class="error-state" id="errorState">
+                <div class="error-icon">⚠️</div>
+                <p id="errorMsg"></p>
+            </div>
+
+            <div class="result-wrap" id="resultWrap">
+                <div class="result-top">
+                    <div class="result-med-icon">💊</div>
+                    <div>
+                        <div class="result-med-name" id="resultNome"></div>
+                        <span class="fonte-tag" id="resultFonte"></span>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="btn-voz" id="btnOuvir" onclick="lerEmVoz()">🔊 Ouvir resposta</button>
+                    <button class="btn-parar" id="btnPararVoz" onclick="pararVoz()">⏹ Parar</button>
+                </div>
+                <div id="ferramentasUsadas"
+                    style="padding: 0.6rem 2rem; border-bottom: 1px solid #1f0f35; display: none; flex-wrap: wrap; gap: 6px;">
+                </div>
+                <div class="result-body" id="resultBody"></div>
+                <div class="disclaimer-bar">
+                    <span>⚠️</span>
+                    <span><strong>Atenção:</strong> Este sistema é apenas informativo e não substitui a orientação de um
+                        médico ou farmacêutico. Sempre consulte um profissional de saúde antes de usar qualquer
+                        medicamento.</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let fotoBlob = null;
+
+        async function iniciarCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+                document.getElementById('video').srcObject = stream;
+            } catch (e) { console.error('Câmera não disponível:', e); }
+        }
+
+        function capturar() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(blob => {
+                fotoBlob = blob;
+                const preview = document.getElementById('preview');
+                preview.src = URL.createObjectURL(blob);
+                preview.style.display = 'block';
+                video.style.display = 'none';
+                document.getElementById('btnCapture').style.display = 'none';
+                document.getElementById('btnRetake').style.display = 'block';
+            }, 'image/png');
+        }
+
+        function refazer() {
+            fotoBlob = null;
+            pararVoz();
+            document.getElementById('preview').style.display = 'none';
+            document.getElementById('video').style.display = 'block';
+            document.getElementById('btnCapture').style.display = 'block';
+            document.getElementById('btnRetake').style.display = 'none';
+            mostrarEstado('empty');
+        }
+
+        function selecionarPergunta(btn, texto) {
+            document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('pergunta').value = texto;
+        }
+
+        function mostrarEstado(estado) {
+            document.getElementById('emptyState').style.display = estado === 'empty' ? 'flex' : 'none';
+            document.getElementById('loading').style.display = estado === 'loading' ? 'flex' : 'none';
+            document.getElementById('errorState').style.display = estado === 'error' ? 'flex' : 'none';
+            document.getElementById('resultWrap').style.display = estado === 'result' ? 'flex' : 'none';
+        }
+
+        function lerEmVoz() {
+            const texto = document.getElementById('resultBody').innerText;
+            if (!texto) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(texto);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            const vozes = window.speechSynthesis.getVoices();
+            const vozPT = vozes.find(v => v.lang.startsWith('pt'));
+            if (vozPT) utterance.voice = vozPT;
+            utterance.onstart = () => {
+                document.getElementById('btnOuvir').style.display = 'none';
+                document.getElementById('btnPararVoz').style.display = 'block';
+            };
+            utterance.onend = () => {
+                document.getElementById('btnOuvir').style.display = 'block';
+                document.getElementById('btnPararVoz').style.display = 'none';
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function pararVoz() {
+            window.speechSynthesis.cancel();
+            document.getElementById('btnOuvir').style.display = 'block';
+            document.getElementById('btnPararVoz').style.display = 'none';
+        }
+
+        async function analisar() {
+            if (!fotoBlob) { alert('📷 Tire uma foto do medicamento primeiro!'); return; }
+            pararVoz();
+            mostrarEstado('loading');
+            document.getElementById('loadingStep').textContent = 'Identificando o medicamento...';
+            document.querySelector('.btn-analisar').disabled = true;
+
+            setTimeout(() => {
+                if (document.getElementById('loading').style.display !== 'none')
+                    document.getElementById('loadingStep').textContent = 'Consultando o bulário...';
+            }, 2500);
+
+            const form = new FormData();
+            form.append('foto', fotoBlob, 'foto.png');
+            form.append('pergunta', document.getElementById('pergunta').value);
+
+            try {
+                const resp = await fetch('/analisar', { method: 'POST', body: form });
+                const data = await resp.json();
+                document.querySelector('.btn-analisar').disabled = false;
+
+                if (data.erro) {
+                    document.getElementById('errorMsg').textContent = data.erro;
+                    mostrarEstado('error');
+                    return;
+                }
+
+                document.getElementById('resultNome').textContent = data.nome;
+                const fontes = {
+                    local: { cls: 'fonte-local', txt: '✅ Base local' },
+                    anvisa: { cls: 'fonte-anvisa', txt: '🌐 ANVISA online' },
+                    llm: { cls: 'fonte-llm', txt: '🤖 Conhecimento do modelo' },
+                };
+                const f = fontes[data.fonte] || fontes.llm;
+                const tag = document.getElementById('resultFonte');
+                tag.className = 'fonte-tag ' + f.cls;
+                tag.textContent = f.txt;
+                document.getElementById('resultBody').innerHTML = marked.parse(data.resposta);
+
+                // ── Mostra ferramentas usadas pelo agente ──
+                const ferrDiv = document.getElementById('ferramentasUsadas');
+                if (data.ferramentas && data.ferramentas.length > 0) {
+                    const nomes = {
+                        buscar_bulario_local: '📚 Base local',
+                        buscar_anvisa: '🏥 ANVISA',
+                        verificar_interacao: '⚗️ Interações',
+                        buscar_web: '🌐 Web',
+                    };
+                    ferrDiv.innerHTML = '<span style="font-size:0.68rem;color:#4a3a6a;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-right:6px;">Agente usou:</span>' +
+                        data.ferramentas.map(f =>
+                            `<span style="background:#1a0d37;border:1px solid #3d1f76;border-radius:10px;padding:2px 10px;font-size:0.72rem;color:#a78bfa;font-weight:600;">${nomes[f] || f}</span>`
+                        ).join('');
+                    ferrDiv.style.display = 'flex';
+                } else {
+                    ferrDiv.style.display = 'none';
+                }
+
+                mostrarEstado('result');
+
+            } catch (e) {
+                document.querySelector('.btn-analisar').disabled = false;
+                document.getElementById('errorMsg').textContent = 'Erro de conexão. Verifique se o servidor está rodando.';
+                mostrarEstado('error');
+            }
+        }
+
+        mostrarEstado('empty');
+        iniciarCamera();
+    </script>
+</body>
+
+</html>

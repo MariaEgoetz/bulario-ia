@@ -1,0 +1,5 @@
+OMEPRAZOL 20mg cápsulas de liberação retardada
+(Ver também entrada completa em omeprazol.txt)
+DOSES DISPONÍVEIS: 10mg, 20mg, 40mg
+DIFERENÇA: 20mg para manutenção/prevenção, 40mg para tratamento ativo.
+POSOLOGIA: 20mg 1x/dia em jejum, 30min antes do café. Engolir cápsula inteira.
